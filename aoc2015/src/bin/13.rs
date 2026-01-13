@@ -31,12 +31,7 @@ fn solve(input: &str, include_self: bool) -> u64 {
         } else {
             panic!("Should find gain/lose")
         };
-        let magnitude = parts
-            .get(3)
-            .expect("Should find magnitude")
-            .as_str()
-            .parse::<i64>()
-            .expect("Should be able to parse magnitude");
+        let magnitude = parts.get_num::<i64>(3);
         let magnitude = if gain_lose { magnitude } else { -magnitude };
         let pair = UPair::<usize>::new(subject, object);
         seating_values
