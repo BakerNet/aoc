@@ -1,5 +1,6 @@
 use std::{
     cmp::Ordering,
+    collections::HashMap,
     fmt::Debug,
     hash::{Hash, Hasher},
     str::FromStr,
@@ -537,6 +538,38 @@ impl<T: Hash> Hash for UPair<T> {
     fn hash<H: Hasher>(&self, hasher: &mut H) {
         self.a.hash(hasher);
         self.b.hash(hasher);
+    }
+}
+
+pub struct UniqueStrIdMapper<'a> {
+    map: HashMap<&'a str, usize>,
+    next_id: usize,
+}
+
+impl<'a> Default for UniqueStrIdMapper<'a> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<'a> UniqueStrIdMapper<'a> {
+    pub fn new() -> Self {
+        Self {
+            map: HashMap::new(),
+            next_id: 0,
+        }
+    }
+
+    pub fn id(&mut self, name: &'a str) -> usize {
+        *self.map.entry(name).or_insert_with(|| {
+            let id = self.next_id;
+            self.next_id += 1;
+            id
+        })
+    }
+
+    pub fn count(&self) -> usize {
+        self.next_id
     }
 }
 
