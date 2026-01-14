@@ -7,7 +7,7 @@ advent_of_code::solution!(14);
 
 fn parse_input(input: &str) -> Vec<(u64, u64, u64)> {
     let re = Regex::new(
-        r"(?:\w+) can fly (\d+) km/s for (\d+) seconds, but then must rest for (\d+) seconds.",
+        r"^(?:\w+) can fly (\d+) km/s for (\d+) seconds, but then must rest for (\d+) seconds.$",
     )
     .unwrap();
 

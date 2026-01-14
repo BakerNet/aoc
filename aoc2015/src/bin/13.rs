@@ -7,8 +7,9 @@ use regex::Regex;
 advent_of_code::solution!(13);
 
 fn solve(input: &str, include_self: bool) -> u64 {
-    let re = Regex::new(r"(\w+) would (gain|lose) (\d+) happiness units by sitting next to (\w+).")
-        .unwrap();
+    let re =
+        Regex::new(r"^(\w+) would (gain|lose) (\d+) happiness units by sitting next to (\w+).$")
+            .unwrap();
 
     let mut name_mapper = UniqueStrIdMapper::new();
     let mut seating_values = HashMap::<UPair<usize>, i64>::new();
