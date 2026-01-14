@@ -418,6 +418,16 @@ impl<'a> InputParse<'a> for &'a str {
     }
 }
 
+pub fn print_c_map(map: &[Vec<char>]) {
+    println!("Map:");
+    map.iter().for_each(|v| {
+        for c in v.iter() {
+            print!("{}", c);
+        }
+        println!();
+    });
+}
+
 // Convenience methods for working with maps
 pub trait MapUtils {
     // Get list of all points in the map
