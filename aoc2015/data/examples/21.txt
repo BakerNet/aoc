@@ -1,0 +1,3 @@
+Hit Points: 17
+Damage: 7
+Armor: 2
