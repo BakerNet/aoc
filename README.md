@@ -6,10 +6,13 @@
 
 Solutions for [Advent of Code](https://adventofcode.com/) in [Rust](https://www.rust-lang.org/).
 
+No AI was used in solving these puzzles...  That would take the fun out of it.
+
 ## Years
 
 | Year | Completed |
 | :---: | :---: |
+| [2026](aoc2026) | 2/24 |
 | [2025](aoc2025) | 24/24 |
 | [2024](aoc2024) | 50/50 |
 | [2023](aoc2023) | 50/50 |
