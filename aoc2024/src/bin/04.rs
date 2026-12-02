@@ -86,10 +86,7 @@ fn find_xmas(graph: &[Vec<char>], row: usize, col: usize) -> usize {
                 return false;
             }
             let xi = d.next(ai.0, ai.1);
-            if graph[xi.0][xi.1] != 'S' {
-                return false;
-            }
-            true
+            graph[xi.0][xi.1] == 'S'
         })
         .count()
 }

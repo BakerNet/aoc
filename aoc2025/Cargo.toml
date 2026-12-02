@@ -22,7 +22,6 @@ aoc_utils = { path = "../aoc_utils" }
 chrono = { version = "0.4", optional = true }
 dhat = { version = "0.3", optional = true }
 itertools = "0.13"
-memoize = "0.4"
 pico-args = "0.5"
 regex = "1.11"
 tinyjson = "2.5"

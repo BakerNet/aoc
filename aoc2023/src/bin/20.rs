@@ -150,7 +150,7 @@ fn press_button_part2(
         let (pulse, from, name) = queue.pop_front().unwrap();
         if let Some(module) = modules.get_mut(&name) {
             if let Some((new_pulse, outputs)) = module.handle_input(pulse, &from) {
-                if outputs.contains(&"rx".to_string()) {
+                if outputs.iter().any(|i: &String| i == "rx") {
                     let state = module.conj_state().unwrap();
                     state.iter().enumerate().for_each(|(index, p)| {
                         if matches!(p, Pulse::High) {

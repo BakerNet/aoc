@@ -192,7 +192,7 @@ pub fn part_two(input: &str) -> Option<u64> {
                 if let Some(non_overlapping) = non_overlapping {
                     searching = non_overlapping;
                 } else {
-                    searching = Vec::new();
+                    searching.clear();
                 }
             }
             if searching.is_empty() {

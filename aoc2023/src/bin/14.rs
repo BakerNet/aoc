@@ -37,10 +37,8 @@ fn rotate_south(map: Vec<Vec<char>>) -> Vec<Vec<char>> {
                     }
                     loc = loc.saturating_sub(1);
                 }
-                '#' => {
-                    if row > 0 {
-                        loc = row - 1
-                    }
+                '#' if row > 0 => {
+                    loc = row - 1
                 }
                 _ => {}
             }
@@ -63,10 +61,8 @@ fn rotate_east(map: Vec<Vec<char>>) -> Vec<Vec<char>> {
                     }
                     loc = loc.saturating_sub(1);
                 }
-                '#' => {
-                    if col > 0 {
-                        loc = col - 1
-                    }
+                '#' if col > 0 => {
+                    loc = col - 1
                 }
                 _ => {}
             }

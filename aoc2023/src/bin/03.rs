@@ -161,7 +161,7 @@ fn add_numbers_to_gear_map(
                     });
                 }
                 curr_num = 0;
-                adjacent_stars = HashSet::new();
+                adjacent_stars.clear();
             }
         }
     }

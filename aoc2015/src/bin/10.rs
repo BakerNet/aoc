@@ -16,8 +16,7 @@ fn run_n_times(input: &str, n: usize) -> String {
                 curr_count += 1;
             }
         }
-        curr = new + &format!("{curr_count}{curr_char}");
-        new = String::new();
+        curr = std::mem::take(&mut new) + &format!("{curr_count}{curr_char}");
     }
     curr
 }

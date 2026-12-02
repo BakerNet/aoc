@@ -23,8 +23,6 @@ version = "0.11.0"
 dependencies = [
  "chrono",
  "dhat",
- "itertools 0.13.0",
- "pico-args",
  "tinyjson",
 ]
 
@@ -92,7 +90,6 @@ dependencies = [
  "dhat",
  "itertools 0.13.0",
  "md5",
- "memoize",
  "pico-args",
  "regex",
  "tinyjson",
@@ -106,7 +103,6 @@ dependencies = [
  "advent_of_code",
  "chrono",
  "dhat",
- "itertools 0.13.0",
  "petgraph",
  "pico-args",
  "regex",
@@ -139,7 +135,6 @@ dependencies = [
  "chrono",
  "dhat",
  "itertools 0.13.0",
- "memoize",
  "pico-args",
  "regex",
  "tinyjson",
@@ -156,7 +151,6 @@ dependencies = [
  "chrono",
  "dhat",
  "itertools 0.13.0",
- "memoize",
  "pico-args",
  "regex",
  "tinyjson",
