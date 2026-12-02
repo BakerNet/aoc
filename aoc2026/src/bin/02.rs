@@ -1,6 +1,3 @@
-use aoc_utils::*;
-use itertools::Itertools;
-
 advent_of_code::solution!(2);
 
 // repeating roygbv

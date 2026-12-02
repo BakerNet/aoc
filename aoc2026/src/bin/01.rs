@@ -6,7 +6,7 @@ use itertools::{Either, Itertools};
 advent_of_code::solution!(1);
 
 fn solve(input: &str, top: bool) -> u64 {
-    let ids = input.mlines(|s| ufroms(s));
+    let ids = input.mlines(ufroms);
     let sorted = ids
         .iter()
         .fold(HashMap::<u64, u64>::new(), |mut acc, i| {
