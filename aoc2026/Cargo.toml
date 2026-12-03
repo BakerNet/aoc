@@ -2,7 +2,7 @@
 name = "aoc2026"
 version = "0.11.0"
 authors = ["Hans Baker"]
-edition = "2021"
+edition = "2024"
 default-run = "aoc2026"
 publish = false
 
