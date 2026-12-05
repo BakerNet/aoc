@@ -583,9 +583,46 @@ impl<'a> UniqueStrIdMapper<'a> {
     }
 }
 
+pub fn octal_as_decimal(mut n: usize) -> usize {
+    let mut result = 0;
+    let mut place = 1;
+    while n > 0 {
+        result += (n % 8) * place; // take the lowest octal digit
+        n /= 8;
+        place *= 10; // write it at the next decimal place
+    }
+    result
+}
+
+/// Replace every decimal digit `from` in `n` with `to` (both 0-9)
+pub fn replace_digits(mut n: usize, from: usize, to: usize) -> usize {
+    assert!(from < 10 && to < 10, "digits must be 0-9");
+    let mut result = 0;
+    let mut place = 1;
+    loop {
+        let d = n % 10;
+        result += if d == from { to } else { d } * place;
+        n /= 10;
+        place *= 10;
+        if n == 0 {
+            break;
+        }
+    }
+    result
+}
+
 #[cfg(test)]
 mod test {
     use super::*;
+
+    #[test]
+    fn replace_digits_works() {
+        assert_eq!(replace_digits(101, 1, 8), 808);
+        assert_eq!(replace_digits(1234, 5, 9), 1234);
+        assert_eq!(replace_digits(1000, 0, 7), 1777);
+        assert_eq!(replace_digits(0, 0, 3), 3);
+        assert_eq!(replace_digits(1221, 2, 1), 1111);
+    }
 
     #[test]
     fn iadd_works() {
@@ -593,6 +630,15 @@ mod test {
         assert_eq!(iadd(12, 6), 18);
         assert_eq!(iadd64(12, -6), 6);
         assert_eq!(iadd64(12, 6), 18);
+    }
+
+    #[test]
+    fn octal_as_decimal_works() {
+        assert_eq!(octal_as_decimal(0), 0);
+        assert_eq!(octal_as_decimal(7), 7);
+        assert_eq!(octal_as_decimal(8), 10);
+        assert_eq!(octal_as_decimal(64), 100);
+        assert_eq!(octal_as_decimal(511), 777);
     }
 
     #[test]
