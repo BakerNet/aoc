@@ -12,7 +12,7 @@ No AI was used in solving these puzzles...  That would take the fun out of it.
 
 | Year | Completed |
 | :---: | :---: |
-| [2026](aoc2026) | 6/24 |
+| [2026](aoc2026) | 8/24 |
 | [2025](aoc2025) | 24/24 |
 | [2024](aoc2024) | 50/50 |
 | [2023](aoc2023) | 50/50 |
