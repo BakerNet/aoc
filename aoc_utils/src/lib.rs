@@ -3,6 +3,7 @@ use std::{
     collections::HashMap,
     fmt::Debug,
     hash::{Hash, Hasher},
+    ops::Add,
     str::FromStr,
 };
 
@@ -40,6 +41,14 @@ pub struct Bounds(pub usize, pub usize);
 /// 2D grid point with signed coords: `IPoint(row, col)`
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Hash)]
 pub struct IPoint(pub i64, pub i64);
+
+impl Add for IPoint {
+    type Output = Self;
+
+    fn add(self, rhs: Self) -> Self::Output {
+        Self(self.0 + rhs.0, self.1 + rhs.1)
+    }
+}
 
 /// 4-directional navigation
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
