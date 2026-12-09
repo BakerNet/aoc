@@ -3,7 +3,7 @@ use std::{
     collections::HashMap,
     fmt::Debug,
     hash::{Hash, Hasher},
-    ops::Add,
+    ops::{Add, Index, IndexMut},
     str::FromStr,
 };
 
@@ -14,6 +14,21 @@ use tinyvec::{ArrayVec, array_vec};
 /// 2D grid point: `Point(row, col)`
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Hash, Ord)]
 pub struct Point(pub usize, pub usize);
+
+/// Index a grid directly by `Point`: `map[point]`
+impl<T> Index<Point> for Vec<Vec<T>> {
+    type Output = T;
+
+    fn index(&self, p: Point) -> &T {
+        &self[p.0][p.1]
+    }
+}
+
+impl<T> IndexMut<Point> for Vec<Vec<T>> {
+    fn index_mut(&mut self, p: Point) -> &mut T {
+        &mut self[p.0][p.1]
+    }
+}
 
 /// Find first occurrence of value in 2D grid
 pub fn find_point<U>(map: &[Vec<U>], val: U) -> Point
@@ -114,6 +129,16 @@ impl Dir {
             Dir::Down => Dir::Right,
             Dir::Left => Dir::Down,
             Dir::Right => Dir::Up,
+        }
+    }
+
+    /// Reverse direction (180° turn)
+    pub fn rev(self) -> Dir {
+        match self {
+            Dir::Up => Dir::Down,
+            Dir::Down => Dir::Up,
+            Dir::Left => Dir::Right,
+            Dir::Right => Dir::Left,
         }
     }
 
@@ -441,14 +466,20 @@ pub fn print_c_map(map: &[Vec<char>]) {
 pub trait MapUtils {
     // Get list of all points in the map
     fn points(&self) -> Vec<Point>;
+
+    // Iterate over all points in the map without allocating
+    fn points_iter(&self) -> impl Iterator<Item = Point>;
 }
 
 impl<T> MapUtils for Vec<Vec<T>> {
     fn points(&self) -> Vec<Point> {
+        self.points_iter().collect_vec()
+    }
+
+    fn points_iter(&self) -> impl Iterator<Item = Point> {
         self.iter()
             .enumerate()
-            .flat_map(|(x, v)| v.iter().enumerate().map(|(y, _)| Point(x, y)).collect_vec())
-            .collect_vec()
+            .flat_map(|(x, v)| (0..v.len()).map(move |y| Point(x, y)))
     }
 }
 
@@ -631,6 +662,15 @@ mod test {
         assert_eq!(replace_digits(1000, 0, 7), 1777);
         assert_eq!(replace_digits(0, 0, 3), 3);
         assert_eq!(replace_digits(1221, 2, 1), 1111);
+    }
+
+    #[test]
+    fn point_indexing_works() {
+        let mut map = vec![vec![1, 2, 3], vec![4, 5, 6]];
+        assert_eq!(map[Point(1, 2)], 6);
+        map[Point(0, 1)] = 9;
+        assert_eq!(map[0][1], 9);
+        assert_eq!(map.points_iter().map(|p| map[p]).sum::<i32>(), 28);
     }
 
     #[test]
