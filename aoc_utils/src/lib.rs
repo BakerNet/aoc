@@ -30,6 +30,23 @@ impl<T> IndexMut<Point> for Vec<Vec<T>> {
     }
 }
 
+/// Same as above for slices, so functions can take `&[Vec<T>]` (clippy::ptr_arg).
+/// The `Vec<Vec<T>>` impls are still needed: on an owned `Vec`, `Vec`'s own
+/// `Index<I: SliceIndex>` is picked first and rejects `Point`.
+impl<T> Index<Point> for [Vec<T>] {
+    type Output = T;
+
+    fn index(&self, p: Point) -> &T {
+        &self[p.0][p.1]
+    }
+}
+
+impl<T> IndexMut<Point> for [Vec<T>] {
+    fn index_mut(&mut self, p: Point) -> &mut T {
+        &mut self[p.0][p.1]
+    }
+}
+
 /// Find first occurrence of value in 2D grid
 pub fn find_point<U>(map: &[Vec<U>], val: U) -> Point
 where

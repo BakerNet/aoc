@@ -7,7 +7,7 @@ use Dir::*;
 
 advent_of_code::solution!(10);
 
-fn bfs(grid: &Vec<Vec<char>>, start: Point) -> u64 {
+fn bfs(grid: &[Vec<char>], start: Point) -> u64 {
     let b = Bounds(grid.len(), grid[0].len());
     let mut seen = vec![vec![false; grid[0].len()]; grid.len()];
     let mut queue = VecDeque::new();
@@ -50,7 +50,7 @@ fn hash_point_dir(p: Point, b: Bounds, d: Dir) -> usize {
     p.0 * b.1 + p.1 + (b.0 * b.1 * d as usize)
 }
 
-fn multi_search(grid: &Vec<Vec<char>>) -> u64 {
+fn multi_search(grid: Vec<Vec<char>>) -> u64 {
     let b = Bounds(grid.len(), grid[0].len());
     let mut precomputed_next = vec![Point(0, 0); b.0 * b.1 * 4];
     grid.points_iter().for_each(|p| {
@@ -97,7 +97,7 @@ fn multi_search(grid: &Vec<Vec<char>>) -> u64 {
 
 pub fn part_two(input: &str) -> Option<u64> {
     let sections = input.mblocks(|s| s.c_map());
-    Some(sections.into_iter().map(|g| multi_search(&g)).product())
+    Some(sections.into_iter().map(multi_search).product())
 }
 
 #[cfg(test)]

@@ -102,7 +102,7 @@ fn damaged_neighbors(grid: &[Vec<Trace>], p: Point, bounds: Bounds) -> VecDeque<
         .collect()
 }
 
-fn deduce_grid(grid: &mut Vec<Vec<Trace>>, mut queue: VecDeque<Point>) -> bool {
+fn deduce_grid(grid: &mut [Vec<Trace>], mut queue: VecDeque<Point>) -> bool {
     let bounds = Bounds(grid.len() - 1, grid[0].len() - 1);
     let mut queued: HashSet<Point> = queue.iter().copied().collect();
     while let Some(p) = queue.pop_front() {
