@@ -5,7 +5,7 @@ advent_of_code::solution!(18);
 pub fn solve(input: &str, corners_on: bool) -> u64 {
     let map = input.c_map();
     let bounds = Bounds(map.len() - 1, map[0].len() - 1);
-    let points = map.points();
+    let points = map.pointsv();
     #[cfg(test)]
     let iters = 5;
     #[cfg(not(test))]

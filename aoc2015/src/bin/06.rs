@@ -5,7 +5,7 @@ advent_of_code::solution!(6);
 
 fn parse_input(input: &str) -> Vec<(String, usize, usize, usize, usize)> {
     let re = Regex::new(r"^(turn on|turn off|toggle) (\d+),(\d+) through (\d+),(\d+)$").unwrap();
-    input.regex_mlines(re, |c| {
+    input.regex_mlinesv(re, |c| {
         let op = c.get(1).expect("Should have first match").as_str();
         let aa: usize = c.get_num(2);
         let ab: usize = c.get_num(3);

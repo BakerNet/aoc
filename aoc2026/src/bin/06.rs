@@ -49,30 +49,21 @@ impl Node {
 fn node_map(input: &str) -> HashMap<u32, Node> {
     let mut nodes = HashMap::new();
     input.lines().for_each(|l| {
-        let mut parts = l.split("-");
-        let from = parts
-            .next()
-            .expect("Should be first id")
-            .parse::<u32>()
-            .expect("Should be int");
+        let (from, to_list) = l.split2("-");
+        let from = froms::<u32>(from);
         nodes.entry(from).or_insert(Node {
             id: from,
             edges: [0; 4],
         });
-        parts
-            .next()
-            .expect("Should be list")
-            .split(",")
-            .map(|to| to.parse::<u32>().expect("Should be int"))
-            .for_each(|to| {
-                let to_node = nodes.entry(to).or_insert(Node {
-                    id: to,
-                    edges: [0; 4],
-                });
-                to_node.add_edge(from);
-                let from_node = nodes.get_mut(&from).unwrap();
-                from_node.add_edge(to);
+        to_list.split(",").map(froms::<u32>).for_each(|to| {
+            let to_node = nodes.entry(to).or_insert(Node {
+                id: to,
+                edges: [0; 4],
             });
+            to_node.add_edge(from);
+            let from_node = nodes.get_mut(&from).unwrap();
+            from_node.add_edge(to);
+        });
     });
     nodes
 }
@@ -151,7 +142,7 @@ pub fn part_two(input: &str) -> Option<String> {
     for (row, v) in grid.iter().enumerate() {
         for (col, i) in v.iter().enumerate() {
             if let Some(k) = ids.iter().position(|x| x == i) {
-                pos[k] = IPoint(row as i64, col as i64);
+                pos[k] = Point(row, col).to_i();
             }
         }
     }

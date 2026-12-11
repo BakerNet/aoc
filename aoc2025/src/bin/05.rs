@@ -6,10 +6,10 @@ use itertools::Itertools;
 advent_of_code::solution!(5);
 
 fn parse_ranges(input: &str) -> (Vec<Range<u64>>, &str) {
-    let blocks = input.blocks();
+    let blocks = input.blocksv();
     let ranges = blocks[0];
     let ids = blocks[1];
-    let ranges = ranges.mlines(|s| {
+    let ranges = ranges.mlinesv(|s| {
         let mut parts = s.split('-');
         let start = parts
             .next()

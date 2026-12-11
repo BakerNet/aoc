@@ -18,8 +18,8 @@ fn heights(input: &str) -> (bool, Vec<usize>) {
 }
 
 pub fn part_one(input: &str) -> Option<u64> {
-    let max = input.blocks()[0].lines().count();
-    let (locks, keys) = input.mblocks(heights).into_iter().fold(
+    let max = input.blocksv()[0].lines().count();
+    let (locks, keys) = input.mblocksv(heights).into_iter().fold(
         (Vec::new(), Vec::new()),
         |(mut a, mut b), (is_lock, heights)| {
             if is_lock {

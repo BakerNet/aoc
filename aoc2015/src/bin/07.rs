@@ -90,7 +90,7 @@ fn str_to_index(ident: &str) -> usize {
 fn parse_input(input: &str) -> (Vec<Assign>, Vec<Option<u16>>) {
     let max_regs = str_to_index("zz");
     let regs: Vec<Option<u16>> = vec![None; max_regs];
-    let circuit = input.mlines(|s| {
+    let circuit = input.mlinesv(|s| {
         let mut parts = s.split(" -> ");
         let op = parts.next().expect("Should be first part");
         let wire = parts.next().expect("Should be second part");

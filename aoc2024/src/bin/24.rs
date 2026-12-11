@@ -78,9 +78,9 @@ impl Rule {
 }
 
 fn parse_input(input: &str) -> (HashMap<String, u64>, Vec<Rule>) {
-    let blocks = input.blocks();
+    let blocks = input.blocksv();
     let registers = blocks[0]
-        .mlines(|s| {
+        .mlinesv(|s| {
             let parts = s.split_once(": ").expect("Should have a colon");
 
             (
@@ -90,7 +90,7 @@ fn parse_input(input: &str) -> (HashMap<String, u64>, Vec<Rule>) {
         })
         .into_iter()
         .collect::<HashMap<String, u64>>();
-    let rules = blocks[1].mlines(|l| {
+    let rules = blocks[1].mlinesv(|l| {
         let mut parts = l.split_whitespace();
         Rule::from_strs(
             parts.next().unwrap(),

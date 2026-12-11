@@ -6,7 +6,7 @@ use itertools::Itertools;
 advent_of_code::solution!(19);
 
 fn parse_input(input: &str) -> (Vec<&str>, HashSet<&str>, usize) {
-    let blocks = input.blocks();
+    let blocks = input.blocksv();
     let towels = blocks[0].split(", ").collect::<HashSet<&str>>();
     let max_len = towels
         .iter()

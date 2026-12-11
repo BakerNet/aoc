@@ -2,8 +2,9 @@ use std::{
     cmp::Ordering,
     collections::HashMap,
     fmt::Debug,
+    fmt::Display,
     hash::{Hash, Hasher},
-    ops::{Add, Index, IndexMut},
+    ops::{Add, Div, Index, IndexMut, Mul, Rem, Sub},
     str::FromStr,
 };
 
@@ -14,6 +15,19 @@ use tinyvec::{ArrayVec, array_vec};
 /// 2D grid point: `Point(row, col)`
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Hash, Ord)]
 pub struct Point(pub usize, pub usize);
+
+impl Point {
+    /// Convert to signed coords
+    pub fn to_i(self) -> IPoint {
+        IPoint(self.0 as i64, self.1 as i64)
+    }
+}
+
+impl From<(usize, usize)> for Point {
+    fn from(t: (usize, usize)) -> Self {
+        Point(t.0, t.1)
+    }
+}
 
 /// Index a grid directly by `Point`: `map[point]`
 impl<T> Index<Point> for Vec<Vec<T>> {
@@ -70,9 +84,52 @@ where
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Bounds(pub usize, pub usize);
 
+impl Bounds {
+    /// True if the point lies within `0..=max` on both axes
+    pub fn contains(&self, p: Point) -> bool {
+        p.0 <= self.0 && p.1 <= self.1
+    }
+
+    /// True if the signed point lies within `0..=max` on both axes
+    pub fn icontains(&self, p: IPoint) -> bool {
+        p.0 >= 0 && p.1 >= 0 && p.0 <= self.0 as i64 && p.1 <= self.1 as i64
+    }
+}
+
 /// 2D grid point with signed coords: `IPoint(row, col)`
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Hash)]
 pub struct IPoint(pub i64, pub i64);
+
+impl IPoint {
+    /// Convert to unsigned coords, `None` if outside of `b` (including negatives)
+    pub fn to_u(self, b: Bounds) -> Option<Point> {
+        b.icontains(self)
+            .then_some(Point(self.0 as usize, self.1 as usize))
+    }
+}
+
+impl From<(i64, i64)> for IPoint {
+    fn from(t: (i64, i64)) -> Self {
+        IPoint(t.0, t.1)
+    }
+}
+
+impl Sub for IPoint {
+    type Output = Self;
+
+    fn sub(self, rhs: Self) -> Self::Output {
+        Self(self.0 - rhs.0, self.1 - rhs.1)
+    }
+}
+
+/// Scale a point by a scalar
+impl Mul<i64> for IPoint {
+    type Output = Self;
+
+    fn mul(self, rhs: i64) -> Self::Output {
+        Self(self.0 * rhs, self.1 * rhs)
+    }
+}
 
 impl Add for IPoint {
     type Output = Self;
@@ -99,6 +156,9 @@ pub fn dist(p: Point, p2: Point) -> usize {
 }
 
 impl Dir {
+    /// All 4 directions, in the same order as `neighbors`
+    pub const ALL: [Dir; 4] = [Dir::Up, Dir::Down, Dir::Left, Dir::Right];
+
     /// Get all 4-directional neighbors within bounds
     pub fn neighbors(p: Point, b: Bounds) -> ArrayVec<[Point; 4]> {
         let mut ns = array_vec!([Point; 4]);
@@ -218,6 +278,18 @@ pub enum DirExt {
 }
 
 impl DirExt {
+    /// All 8 directions, in the same order as `neighbors`
+    pub const ALL: [DirExt; 8] = [
+        DirExt::Up,
+        DirExt::UpLeft,
+        DirExt::UpRight,
+        DirExt::Down,
+        DirExt::DownLeft,
+        DirExt::DownRight,
+        DirExt::Left,
+        DirExt::Right,
+    ];
+
     /// Get all 8-directional neighbors within bounds
     pub fn neighbors(p: Point, b: Bounds) -> ArrayVec<[Point; 8]> {
         let mut ns = array_vec!([Point; 8]);
@@ -375,17 +447,91 @@ pub fn ufromc(c: char) -> u32 {
     c.to_digit(10).expect("Should parse number")
 }
 
+/// Parse str to i64
+pub fn ifroms(s: &str) -> i64 {
+    s.parse().expect("Should parse number")
+}
+
+/// Parse str to any `FromStr` type, panicking on failure
+pub fn froms<T>(s: &str) -> T
+where
+    T: FromStr,
+    <T as FromStr>::Err: Debug,
+{
+    s.parse().expect("Should parse")
+}
+
+/// Greatest common divisor (non-negative integers)
+pub fn gcd<T>(a: T, b: T) -> T
+where
+    T: Copy + PartialEq + Rem<Output = T> + From<u8>,
+{
+    let (mut a, mut b) = (a, b);
+    while b != T::from(0) {
+        (a, b) = (b, a % b);
+    }
+    a
+}
+
+/// Least common multiple (non-negative integers)
+pub fn lcm<T>(a: T, b: T) -> T
+where
+    T: Copy + PartialEq + Rem<Output = T> + Div<Output = T> + Mul<Output = T> + From<u8>,
+{
+    if a == T::from(0) || b == T::from(0) {
+        return T::from(0);
+    }
+    a / gcd(a, b) * b
+}
+
+/// GCD of all items (0 for an empty iterator)
+pub fn gcd_all<T>(items: impl IntoIterator<Item = T>) -> T
+where
+    T: Copy + PartialEq + Rem<Output = T> + From<u8>,
+{
+    items.into_iter().fold(T::from(0), gcd)
+}
+
+/// LCM of all items (1 for an empty iterator)
+pub fn lcm_all<T>(items: impl IntoIterator<Item = T>) -> T
+where
+    T: Copy + PartialEq + Rem<Output = T> + Div<Output = T> + Mul<Output = T> + From<u8>,
+{
+    items.into_iter().fold(T::from(1), lcm)
+}
+
 /// Input parsing convenience methods
+///
+/// Methods returning a single-dimension lazy iterators; the `v` suffixed variants collect into a `Vec`
 pub trait InputParse<'a> {
     /// Map function over each line
-    fn mlines<F, U>(self, f: F) -> Vec<U>
+    fn mlines<F, U>(self, f: F) -> impl Iterator<Item = U>
     where
-        F: FnMut(&str) -> U;
+        F: FnMut(&'a str) -> U;
+
+    /// Map function over each line, collected
+    fn mlinesv<F, U>(self, f: F) -> Vec<U>
+    where
+        F: FnMut(&'a str) -> U;
 
     /// Apply regex to each line and map captures
-    fn regex_mlines<F, U>(self, re: Regex, f: F) -> Vec<U>
+    fn regex_mlines<F, U>(self, re: Regex, f: F) -> impl Iterator<Item = U>
     where
-        F: FnMut(Captures) -> U + Copy;
+        F: FnMut(Captures) -> U;
+
+    /// Apply regex to each line and map captures, collected
+    fn regex_mlinesv<F, U>(self, re: Regex, f: F) -> Vec<U>
+    where
+        F: FnMut(Captures) -> U;
+
+    /// Split once on `sep`, panicking if it's missing
+    fn split2(self, sep: &str) -> (&'a str, &'a str);
+
+    /// Split once on `sep` and parse both sides, e.g. `"3,4".split2_as(",")`
+    fn split2_as<T>(self, sep: &str) -> (T, T)
+    where
+        T: FromStr,
+        <T as FromStr>::Err: Debug;
 
     /// Parse to char grid `Vec<Vec<char>>`
     fn c_map(self) -> Vec<Vec<char>>;
@@ -393,7 +539,7 @@ pub trait InputParse<'a> {
     /// Parse to char grid with mapping function
     fn c_mmap<F, U>(self, f: F) -> Vec<Vec<U>>
     where
-        F: FnMut(char) -> U + Copy;
+        F: FnMut(char) -> U;
 
     /// Split lines by whitespace to `Vec<Vec<&str>>`
     fn ws_map(self) -> Vec<Vec<&'a str>>;
@@ -401,44 +547,78 @@ pub trait InputParse<'a> {
     /// Split lines by whitespace and map each token
     fn ws_mmap<F, U>(self, f: F) -> Vec<Vec<U>>
     where
-        F: FnMut(&str) -> U + Copy;
+        F: FnMut(&'a str) -> U;
 
     /// Split input by double newlines
-    fn blocks(self) -> Vec<&'a str>;
+    fn blocks(self) -> impl Iterator<Item = &'a str>;
+
+    /// Split input by double newlines, collected
+    fn blocksv(self) -> Vec<&'a str>;
 
     /// Split by double newlines and map each block
-    fn mblocks<F, U>(self, f: F) -> Vec<U>
+    fn mblocks<F, U>(self, f: F) -> impl Iterator<Item = U>
     where
-        F: FnMut(&str) -> U;
+        F: FnMut(&'a str) -> U;
+
+    /// Split by double newlines and map each block, collected
+    fn mblocksv<F, U>(self, f: F) -> Vec<U>
+    where
+        F: FnMut(&'a str) -> U;
 }
 
 impl<'a> InputParse<'a> for &'a str {
-    fn mlines<F, U>(self, f: F) -> Vec<U>
+    fn mlines<F, U>(self, f: F) -> impl Iterator<Item = U>
     where
-        F: FnMut(&str) -> U,
+        F: FnMut(&'a str) -> U,
     {
-        self.lines().map(f).collect_vec()
+        self.lines().map(f)
     }
 
-    fn regex_mlines<F, U>(self, re: Regex, f: F) -> Vec<U>
+    fn mlinesv<F, U>(self, f: F) -> Vec<U>
     where
-        F: FnMut(Captures) -> U + Copy,
+        F: FnMut(&'a str) -> U,
+    {
+        self.mlines(f).collect_vec()
+    }
+
+    fn regex_mlines<F, U>(self, re: Regex, mut f: F) -> impl Iterator<Item = U>
+    where
+        F: FnMut(Captures) -> U,
     {
         self.lines()
-            .map(|l| re.captures(l).map(f).expect("Regex should work"))
-            .collect_vec()
+            .map(move |l| re.captures(l).map(&mut f).expect("Regex should work"))
+    }
+
+    fn regex_mlinesv<F, U>(self, re: Regex, f: F) -> Vec<U>
+    where
+        F: FnMut(Captures) -> U,
+    {
+        self.regex_mlines(re, f).collect_vec()
+    }
+
+    fn split2(self, sep: &str) -> (&'a str, &'a str) {
+        self.split_once(sep).expect("Should split")
+    }
+
+    fn split2_as<T>(self, sep: &str) -> (T, T)
+    where
+        T: FromStr,
+        <T as FromStr>::Err: Debug,
+    {
+        let (a, b) = self.split2(sep);
+        (froms(a.trim()), froms(b.trim()))
     }
 
     fn c_map(self) -> Vec<Vec<char>> {
         self.lines().map(|l| l.chars().collect_vec()).collect_vec()
     }
 
-    fn c_mmap<F, U>(self, f: F) -> Vec<Vec<U>>
+    fn c_mmap<F, U>(self, mut f: F) -> Vec<Vec<U>>
     where
-        F: FnMut(char) -> U + Copy,
+        F: FnMut(char) -> U,
     {
         self.lines()
-            .map(|l| l.chars().map(f).collect_vec())
+            .map(|l| l.chars().map(&mut f).collect_vec())
             .collect_vec()
     }
 
@@ -448,24 +628,35 @@ impl<'a> InputParse<'a> for &'a str {
             .collect_vec()
     }
 
-    fn ws_mmap<F, U>(self, f: F) -> Vec<Vec<U>>
+    fn ws_mmap<F, U>(self, mut f: F) -> Vec<Vec<U>>
     where
-        F: FnMut(&str) -> U + Copy,
+        F: FnMut(&'a str) -> U,
     {
         self.lines()
-            .map(|l| l.split_whitespace().map(f).collect_vec())
+            .map(|l| l.split_whitespace().map(&mut f).collect_vec())
             .collect_vec()
     }
 
-    fn blocks(self) -> Vec<&'a str> {
-        self.split("\n\n").collect_vec()
+    fn blocks(self) -> impl Iterator<Item = &'a str> {
+        self.split("\n\n")
     }
 
-    fn mblocks<F, U>(self, f: F) -> Vec<U>
+    fn blocksv(self) -> Vec<&'a str> {
+        self.blocks().collect_vec()
+    }
+
+    fn mblocks<F, U>(self, f: F) -> impl Iterator<Item = U>
     where
-        F: FnMut(&str) -> U,
+        F: FnMut(&'a str) -> U,
     {
-        self.split("\n\n").map(f).collect_vec()
+        self.split("\n\n").map(f)
+    }
+
+    fn mblocksv<F, U>(self, f: F) -> Vec<U>
+    where
+        F: FnMut(&'a str) -> U,
+    {
+        self.mblocks(f).collect_vec()
     }
 }
 
@@ -479,24 +670,41 @@ pub fn print_c_map(map: &[Vec<char>]) {
     });
 }
 
-// Convenience methods for working with maps
-pub trait MapUtils {
-    // Get list of all points in the map
-    fn points(&self) -> Vec<Point>;
-
-    // Iterate over all points in the map without allocating
-    fn points_iter(&self) -> impl Iterator<Item = Point>;
+/// Print any grid of `Display` items, one row per line
+pub fn print_grid<T: Display>(map: &[Vec<T>]) {
+    for row in map {
+        for item in row {
+            print!("{}", item);
+        }
+        println!();
+    }
 }
 
-impl<T> MapUtils for Vec<Vec<T>> {
-    fn points(&self) -> Vec<Point> {
-        self.points_iter().collect_vec()
+// Convenience methods for working with maps
+pub trait MapUtils {
+    // Grid boundaries (max row, max col); panics on an empty grid
+    fn bounds(&self) -> Bounds;
+
+    // Iterate over all points in the map without allocating
+    fn points(&self) -> impl Iterator<Item = Point>;
+
+    // Get list of all points in the map
+    fn pointsv(&self) -> Vec<Point>;
+}
+
+impl<T> MapUtils for [Vec<T>] {
+    fn bounds(&self) -> Bounds {
+        Bounds(self.len() - 1, self[0].len() - 1)
     }
 
-    fn points_iter(&self) -> impl Iterator<Item = Point> {
+    fn points(&self) -> impl Iterator<Item = Point> {
         self.iter()
             .enumerate()
             .flat_map(|(x, v)| (0..v.len()).map(move |y| Point(x, y)))
+    }
+
+    fn pointsv(&self) -> Vec<Point> {
+        self.points().collect_vec()
     }
 }
 
@@ -681,13 +889,56 @@ mod test {
         assert_eq!(replace_digits(1221, 2, 1), 1111);
     }
 
+    #[allow(clippy::useless_vec)]
     #[test]
     fn point_indexing_works() {
         let mut map = vec![vec![1, 2, 3], vec![4, 5, 6]];
         assert_eq!(map[Point(1, 2)], 6);
         map[Point(0, 1)] = 9;
         assert_eq!(map[0][1], 9);
-        assert_eq!(map.points_iter().map(|p| map[p]).sum::<i32>(), 28);
+        assert_eq!(map.points().map(|p| map[p]).sum::<i32>(), 28);
+    }
+
+    #[test]
+    fn split2_works() {
+        assert_eq!("a: b".split2(": "), ("a", "b"));
+        assert_eq!("3, 4".split2_as::<usize>(","), (3, 4));
+        assert_eq!(Point::from("3,4".split2_as(",")), Point(3, 4));
+    }
+
+    #[test]
+    fn gcd_lcm_works() {
+        assert_eq!(gcd(12u64, 18), 6);
+        assert_eq!(gcd(7usize, 0), 7);
+        assert_eq!(lcm(4u64, 6), 12);
+        assert_eq!(lcm(0u64, 6), 0);
+        assert_eq!(lcm_all([2usize, 3, 4]), 12);
+        assert_eq!(gcd_all([12i64, 18, 24]), 6);
+    }
+
+    #[test]
+    fn point_conversions_work() {
+        let map = vec![vec![0; 5]; 3];
+        let b = map.bounds();
+        assert_eq!(b, Bounds(2, 4));
+        assert_eq!(Point(1, 2).to_i(), IPoint(1, 2));
+        assert!(b.contains(Point(2, 4)) && !b.contains(Point(3, 0)));
+        assert!(b.icontains(IPoint(2, 4)) && !b.icontains(IPoint(0, -1)));
+        assert_eq!(IPoint(2, 4).to_u(b), Some(Point(2, 4)));
+        assert_eq!(IPoint(3, 0).to_u(b), None);
+        assert_eq!(IPoint(0, -1).to_u(b), None);
+        assert_eq!(IPoint(5, 5) - IPoint(2, 1), IPoint(3, 4));
+        assert_eq!(IPoint(1, -2) * 3, IPoint(3, -6));
+    }
+
+    #[test]
+    fn all_dirs_match_neighbors() {
+        let p = IPoint(5, 5);
+        let n = Dir::ineighbors(p);
+        assert!(Dir::ALL.iter().zip(n).all(|(d, q)| d.inext(p) == q));
+        let n = DirExt::ineighbors(p);
+        let all = DirExt::ALL.map(|d| d.inext(p));
+        assert!(all.iter().all(|q| n.contains(q)) && all.len() == n.len());
     }
 
     #[test]

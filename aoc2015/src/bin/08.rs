@@ -4,7 +4,7 @@ advent_of_code::solution!(8);
 
 fn solve(input: &str, part2: bool) -> u64 {
     input
-        .mlines(move |s| {
+        .mlinesv(move |s| {
             let mut in_ecape = false;
             let mut count_chars = 0;
             for c in s.chars() {

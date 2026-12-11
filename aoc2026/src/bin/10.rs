@@ -28,12 +28,11 @@ fn bfs(grid: &[Vec<char>], start: Point) -> u64 {
 }
 
 pub fn part_one(input: &str) -> Option<u64> {
-    let sections = input.mblocks(|s| s.c_map());
     Some(
-        sections
-            .into_iter()
+        input
+            .mblocks(|s| s.c_map())
             .map(|g| {
-                let starts = g.points_iter().filter(|c| g[*c] == '@');
+                let starts = g.points().filter(|c| g[*c] == '@');
                 starts.into_iter().map(|p| bfs(&g, p)).sum::<u64>()
             })
             .product(),
@@ -53,7 +52,7 @@ fn hash_point_dir(p: Point, b: Bounds, d: Dir) -> usize {
 fn multi_search(grid: Vec<Vec<char>>) -> u64 {
     let b = Bounds(grid.len(), grid[0].len());
     let mut precomputed_next = vec![Point(0, 0); b.0 * b.1 * 4];
-    grid.points_iter().for_each(|p| {
+    grid.points().for_each(|p| {
         if grid[p] == '#' {
             // don't care, robots can't be here
             return;
@@ -70,10 +69,10 @@ fn multi_search(grid: Vec<Vec<char>>) -> u64 {
     });
     // the example and input both have robots sectioned into rects by column
     // therefore, we know robot start and end order are the same
-    let victory_state = grid.points_iter().filter(|c| grid[*c] == 'S').collect_vec();
+    let victory_state = grid.points().filter(|c| grid[*c] == 'S').collect_vec();
     let mut seen_states: HashSet<u128> = HashSet::new();
     let mut queue = VecDeque::new();
-    let starts = grid.points_iter().filter(|c| grid[*c] == '@').collect_vec();
+    let starts = grid.points().filter(|c| grid[*c] == '@').collect_vec();
     let start_hash = hash_points(&starts, b);
     seen_states.insert(start_hash);
     queue.push_back((starts, 0));
@@ -96,8 +95,7 @@ fn multi_search(grid: Vec<Vec<char>>) -> u64 {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    let sections = input.mblocks(|s| s.c_map());
-    Some(sections.into_iter().map(multi_search).product())
+    Some(input.mblocks(|s| s.c_map()).map(multi_search).product())
 }
 
 #[cfg(test)]

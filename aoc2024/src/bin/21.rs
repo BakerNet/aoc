@@ -87,7 +87,7 @@ fn bot_moves_dirpad(layer: u64, max_layer: u64, prev: String) -> u64 {
 }
 
 pub fn part_one(input: &str) -> Option<u64> {
-    let nums = input.mlines(|l| {
+    let nums = input.mlinesv(|l| {
         let n = l[..l.len() - 1]
             .parse::<u64>()
             .expect("Should parse number");
@@ -97,7 +97,7 @@ pub fn part_one(input: &str) -> Option<u64> {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    let nums = input.mlines(|l| {
+    let nums = input.mlinesv(|l| {
         let n = l[..l.len() - 1]
             .parse::<u64>()
             .expect("Should parse number");

@@ -96,7 +96,7 @@ fn handle_move(d: Dir, curr: &mut (usize, usize), map: &mut [Vec<char>]) {
 }
 
 pub fn part_one(input: &str) -> Option<u64> {
-    let parts = input.blocks();
+    let parts = input.blocksv();
     let mut map = parts[0].c_map();
     let moves = parts[1]
         .chars()
@@ -311,8 +311,8 @@ fn simple_shift(temp: (usize, usize), d: Dir, map: &mut [Vec<char>]) -> bool {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    let parts = input.blocks();
-    let mut map = parts[0].mlines(|l| {
+    let parts = input.blocksv();
+    let mut map = parts[0].mlinesv(|l| {
         l.chars()
             .fold(Vec::with_capacity(l.len() * 2), |mut acc, c| {
                 match c {

@@ -27,13 +27,13 @@ fn find_max_num(num_digits: usize, line: &str) -> u64 {
 }
 
 pub fn part_one(input: &str) -> Option<u64> {
-    let sum = input.mlines(|line| find_max_num(2, line)).into_iter().sum();
+    let sum = input.mlinesv(|line| find_max_num(2, line)).into_iter().sum();
     Some(sum)
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
     let sum = input
-        .mlines(|line| find_max_num(12, line))
+        .mlinesv(|line| find_max_num(12, line))
         .into_iter()
         .sum();
     Some(sum)

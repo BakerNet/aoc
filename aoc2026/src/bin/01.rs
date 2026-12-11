@@ -6,11 +6,10 @@ use itertools::{Either, Itertools};
 advent_of_code::solution!(1);
 
 fn solve(input: &str, top: bool) -> u64 {
-    let ids = input.mlines(ufroms);
-    let sorted = ids
-        .iter()
+    let sorted = input
+        .mlines(ufroms)
         .fold(HashMap::<u64, u64>::new(), |mut acc, i| {
-            *acc.entry(*i).or_default() += 1;
+            *acc.entry(i).or_default() += 1;
             acc
         })
         .into_iter()

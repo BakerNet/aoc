@@ -44,7 +44,7 @@ fn solve_part1(target: u64, buttons: &[u64]) -> Option<u64> {
 
 pub fn part_one(input: &str) -> Option<u64> {
     // gonna use bits for everything because xor can work here
-    let lines = input.mlines(|s| {
+    let lines = input.mlinesv(|s| {
         let mut i = s.split_whitespace();
         let lights = i.next().map(parse_lights).expect("Didn't find lights");
         // don't need joltages for part 1
@@ -126,7 +126,7 @@ fn parse_joltages(input: &str) -> Vec<u64> {
 
 pub fn part_two(input: &str) -> Option<u64> {
     // gonna use bits for everything because xor can work here
-    let lines = input.mlines(|s| {
+    let lines = input.mlinesv(|s| {
         let mut i = s.split_whitespace();
         // don't need lights for part 2
         let _ = i.next().expect("Didn't find lights");

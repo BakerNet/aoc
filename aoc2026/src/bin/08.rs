@@ -1,5 +1,7 @@
 advent_of_code::solution!(8);
 
+use aoc_utils::froms;
+
 fn parse_input(input: &str) -> (&str, usize, usize) {
     let mut lines = input.lines();
     let seed = lines
@@ -8,22 +10,22 @@ fn parse_input(input: &str) -> (&str, usize, usize) {
         .split_whitespace()
         .last()
         .unwrap();
-    let start = lines
-        .next()
-        .expect("should have start")
-        .split_whitespace()
-        .last()
-        .unwrap()
-        .parse::<usize>()
-        .expect("start should be numeric");
-    let length = lines
-        .next()
-        .expect("should have length")
-        .split_whitespace()
-        .last()
-        .unwrap()
-        .parse::<usize>()
-        .expect("length should be numeric");
+    let start = froms::<usize>(
+        lines
+            .next()
+            .expect("should have start")
+            .split_whitespace()
+            .last()
+            .unwrap(),
+    );
+    let length = froms::<usize>(
+        lines
+            .next()
+            .expect("should have length")
+            .split_whitespace()
+            .last()
+            .unwrap(),
+    );
     (seed, start, length)
 }
 

@@ -91,8 +91,8 @@ impl Trace {
     }
 }
 
-fn all_damaged(grid: &Vec<Vec<Trace>>) -> VecDeque<Point> {
-    grid.points_iter().filter(|p| grid[*p] == Damaged).collect()
+fn all_damaged(grid: &[Vec<Trace>]) -> VecDeque<Point> {
+    grid.points().filter(|p| grid[*p] == Damaged).collect()
 }
 
 fn damaged_neighbors(grid: &[Vec<Trace>], p: Point, bounds: Bounds) -> VecDeque<Point> {
@@ -103,7 +103,7 @@ fn damaged_neighbors(grid: &[Vec<Trace>], p: Point, bounds: Bounds) -> VecDeque<
 }
 
 fn deduce_grid(grid: &mut [Vec<Trace>], mut queue: VecDeque<Point>) -> bool {
-    let bounds = Bounds(grid.len() - 1, grid[0].len() - 1);
+    let bounds = grid.bounds();
     let mut queued: HashSet<Point> = queue.iter().copied().collect();
     while let Some(p) = queue.pop_front() {
         queued.remove(&p);
@@ -151,9 +151,9 @@ fn loop_len(
 }
 
 /// True if some closed loop exists that doesn't cover all `total` traces.
-fn has_partial_loop(grid: &Vec<Vec<Trace>>, bounds: Bounds, total: usize) -> bool {
+fn has_partial_loop(grid: &[Vec<Trace>], bounds: Bounds, total: usize) -> bool {
     let mut seen = vec![vec![false; grid[0].len()]; grid.len()];
-    grid.points_iter().any(|p| {
+    grid.points().any(|p| {
         !seen[p.0][p.1] && loop_len(grid, bounds, p, &mut seen).is_some_and(|len| len != total)
     })
 }
@@ -170,7 +170,7 @@ fn solve(
     // Branch on the most constrained damaged trace (2 options is the minimum after
     // propagation, so stop looking once we see one); none left means we're done.
     let mut best: Option<(Point, Vec<Trace>)> = None;
-    for p in grid.points_iter().filter(|p| grid[*p] == Damaged) {
+    for p in grid.points().filter(|p| grid[*p] == Damaged) {
         let cands = Trace::candidates(&grid, p, bounds);
         let done = cands.len() <= 2;
         if best.as_ref().is_none_or(|(_, b)| cands.len() < b.len()) {
@@ -195,19 +195,16 @@ pub fn part_one(input: &str) -> Option<u64> {
     let mut grid = input.c_mmap(Trace::from);
     let queue = all_damaged(&grid);
     deduce_grid(&mut grid, queue);
-    Some(grid.points_iter().map(|p| grid[p].cost(p)).sum::<usize>() as u64)
+    Some(grid.points().map(|p| grid[p].cost(p)).sum::<usize>() as u64)
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
     let grid = input.c_mmap(Trace::from);
-    let bounds = Bounds(grid.len() - 1, grid[0].len() - 1);
-    let total = grid
-        .points_iter()
-        .filter(|p| grid[*p] != Obstruction)
-        .count();
+    let bounds = grid.bounds();
+    let total = grid.points().filter(|p| grid[*p] != Obstruction).count();
     let queue = all_damaged(&grid);
     let grid = solve(grid, queue, bounds, total).expect("Should have found solution");
-    Some(grid.points_iter().map(|p| grid[p].cost(p)).sum::<usize>() as u64)
+    Some(grid.points().map(|p| grid[p].cost(p)).sum::<usize>() as u64)
 }
 
 #[cfg(test)]

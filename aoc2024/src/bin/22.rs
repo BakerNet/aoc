@@ -25,7 +25,7 @@ advent_of_code::solution!(22);
 pub fn part_one(input: &str) -> Option<u64> {
     Some(
         input
-            .mlines(|l| {
+            .mlinesv(|l| {
                 let x = ufroms(l);
                 secret_number(x, 2000)
             })

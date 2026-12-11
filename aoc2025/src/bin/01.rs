@@ -19,7 +19,7 @@ struct Rotation {
 
 fn rotations(input: &str) -> Vec<Rotation> {
     let re: Regex = Regex::new(r"(L|R)(\d+)").expect("Should be valid regex");
-    input.regex_mlines(re, |c| Rotation {
+    input.regex_mlinesv(re, |c| Rotation {
         dir: if c.get(1).map_or("", |m| m.as_str()) == "L" {
             RotDir::L
         } else {

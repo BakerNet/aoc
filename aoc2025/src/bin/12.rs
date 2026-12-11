@@ -32,7 +32,7 @@ pub fn part_one(input: &str) -> Option<u64> {
     // This shouldn't work tbh... it's not a true packing solution... but for some reason Day 12
     // works with this naive approach for the input 🤷
     let mut shapes = [0_u64; 6];
-    let blocks = input.blocks();
+    let blocks = input.blocksv();
     let mut spaces = Vec::with_capacity(blocks.len() - 6);
     for (i, block) in blocks.into_iter().enumerate() {
         if i < 6 {

@@ -8,7 +8,7 @@ advent_of_code::solution!(5);
 pub fn part_one(input: &str) -> Option<u64> {
     let vowels = ['a', 'e', 'i', 'o', 'u'];
     let nice = input
-        .mlines(move |s| {
+        .mlinesv(move |s| {
             let mut vowel_count =
                 if vowels.contains(&s.chars().next().expect("Should be a first leter")) {
                     1
@@ -35,7 +35,7 @@ pub fn part_one(input: &str) -> Option<u64> {
 
 pub fn part_two(input: &str) -> Option<u64> {
     let nice = input
-        .mlines(move |s| {
+        .mlinesv(move |s| {
             let mut pairs = HashMap::<(char, char), usize>::new();
             let first_two = s
                 .chars()

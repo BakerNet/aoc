@@ -188,7 +188,7 @@ impl COp {
 }
 
 pub fn part_one(input: &str) -> Option<String> {
-    let parts = input.blocks();
+    let parts = input.blocksv();
     let registers = parts[0]
         .lines()
         .map(|l| {
@@ -246,7 +246,7 @@ where
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    let parts = input.blocks();
+    let parts = input.blocksv();
     let registers = parts[0]
         .lines()
         .map(|l| {

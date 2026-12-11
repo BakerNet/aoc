@@ -11,7 +11,7 @@ fn area(a: Point, b: Point) -> u64 {
 }
 
 pub fn part_one(input: &str) -> Option<u64> {
-    let tiles = input.mlines(|s| {
+    let tiles = input.mlinesv(|s| {
         s.split(',')
             .map(|x| x.parse::<u64>().expect("Should be num"))
             .collect_tuple::<(u64, u64)>()
@@ -27,7 +27,7 @@ pub fn part_one(input: &str) -> Option<u64> {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    let mut tiles = input.mlines(|s| {
+    let mut tiles = input.mlinesv(|s| {
         s.split(',')
             .map(|x| x.parse::<u64>().expect("Should be num"))
             .collect_tuple::<(u64, u64)>()

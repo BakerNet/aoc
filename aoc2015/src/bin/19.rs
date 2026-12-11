@@ -5,7 +5,7 @@ use aoc_utils::*;
 advent_of_code::solution!(19);
 
 fn parse_input(input: &str) -> (&str, HashMap<&str, Vec<&str>>) {
-    let blocks = input.blocks();
+    let blocks = input.blocksv();
     let start = blocks[1].trim();
     let mut mutations: HashMap<&str, Vec<&str>> = HashMap::new();
     blocks[0].lines().for_each(|l| {

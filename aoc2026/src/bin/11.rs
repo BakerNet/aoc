@@ -54,18 +54,10 @@ impl From<&str> for Inst {
     fn from(value: &str) -> Self {
         let mut parts = value.split_whitespace();
         if value.contains(" acc + ") {
-            let x = parts
-                .nth(4)
-                .unwrap()
-                .parse::<i64>()
-                .expect("Should find num in add");
+            let x = ifroms(parts.nth(4).unwrap());
             if value.contains(" if acc ") {
                 let cond_s = parts.nth(2).unwrap();
-                let y = parts
-                    .next()
-                    .unwrap()
-                    .parse::<i64>()
-                    .expect("Should find num in sub");
+                let y = ifroms(parts.next().unwrap());
                 match cond_s {
                     "<" => Self::CondAdd(x, Cond::Lt(y)),
                     ">" => Self::CondAdd(x, Cond::Gt(y)),
@@ -76,18 +68,10 @@ impl From<&str> for Inst {
             }
         } else {
             assert!(value.contains(" - acc"));
-            let x = parts
-                .nth(2)
-                .unwrap()
-                .parse::<i64>()
-                .expect("Should find num in sub");
+            let x = ifroms(parts.nth(2).unwrap());
             if value.contains(" if acc ") {
                 let cond_s = parts.nth(4).unwrap();
-                let y = parts
-                    .next()
-                    .unwrap()
-                    .parse::<i64>()
-                    .expect("Should find cond val");
+                let y = ifroms(parts.next().unwrap());
                 match cond_s {
                     "<" => Self::CondSub(x, Cond::Lt(y)),
                     ">" => Self::CondSub(x, Cond::Gt(y)),
@@ -139,8 +123,7 @@ impl Inst {
 }
 
 pub fn part_one(input: &str) -> Option<i64> {
-    let program = input.mlines(|s| Inst::from(s));
-    Some(program.into_iter().fold(ITEM, |acc, i| i.run(acc)))
+    Some(input.mlines(Inst::from).fold(ITEM, |acc, i| i.run(acc)))
 }
 
 fn merge_ranges(mut rs: Vec<Range>) -> Vec<Range> {

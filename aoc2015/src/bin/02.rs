@@ -5,7 +5,7 @@ advent_of_code::solution!(2);
 
 pub fn part_one(input: &str) -> Option<u64> {
     let re = Regex::new(r"(\d+)x(\d+)x(\d+)").unwrap();
-    let totals = input.trim().regex_mlines(re, |parts| {
+    let totals = input.trim().regex_mlinesv(re, |parts| {
         let length = parts.get_num::<u64>(1);
         let width = parts.get_num::<u64>(2);
         let height = parts.get_num::<u64>(3);
@@ -21,7 +21,7 @@ pub fn part_one(input: &str) -> Option<u64> {
 
 pub fn part_two(input: &str) -> Option<u64> {
     let re = Regex::new(r"(\d+)x(\d+)x(\d+)").unwrap();
-    let totals = input.trim().regex_mlines(re, |parts| {
+    let totals = input.trim().regex_mlinesv(re, |parts| {
         let length = parts.get_num::<u64>(1);
         let width = parts.get_num::<u64>(2);
         let height = parts.get_num::<u64>(3);

@@ -21,7 +21,7 @@ struct Bot {
 pub fn part_one(input: &str) -> Option<u64> {
     let re = Regex::new(r"^p=(\d{1,3}),(\d{1,3}) v=(-?\d{1,3}),(-?\d{1,3})$")
         .expect("Regex should be valid");
-    let bots = input.regex_mlines(re, |c| {
+    let bots = input.regex_mlinesv(re, |c| {
         let px = c.get_num::<i64>(1);
         let py = c.get_num::<i64>(2);
         let vx = c.get_num::<i64>(3);
@@ -63,7 +63,7 @@ pub fn part_one(input: &str) -> Option<u64> {
 pub fn part_two(input: &str) -> Option<u64> {
     let re = Regex::new(r"^p=(\d{1,3}),(\d{1,3}) v=(-?\d{1,3}),(-?\d{1,3})$")
         .expect("Regex should be valid");
-    let bots = input.regex_mlines(re, |c| {
+    let bots = input.regex_mlinesv(re, |c| {
         let px = c.get_num::<i64>(1);
         let py = c.get_num::<i64>(2);
         let vx = c.get_num::<i64>(3);

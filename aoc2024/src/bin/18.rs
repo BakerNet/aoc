@@ -48,7 +48,7 @@ fn find_shortest_path_len(
 }
 
 pub fn part_one(input: &str) -> Option<u64> {
-    let points = input.mlines(|l| {
+    let points = input.mlinesv(|l| {
         l.split_once(",")
             .map(|(x, y)| {
                 Point(
@@ -98,7 +98,7 @@ fn find_shortest_path(
 }
 
 pub fn part_two(input: &str) -> Option<String> {
-    let points = input.mlines(|l| {
+    let points = input.mlinesv(|l| {
         l.split_once(",")
             .map(|(x, y)| {
                 Point(
