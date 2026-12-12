@@ -140,7 +140,7 @@ impl Add for IPoint {
 }
 
 /// 4-directional navigation
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Dir {
     Up,
     Down,
@@ -734,6 +734,14 @@ impl ExtractNum for Captures<'_> {
 pub struct UPair<T> {
     a: T,
     b: T,
+}
+
+impl<T> UPair<T> {
+    /// Const constructor for statics/consts. Caller must ensure `a <= b`;
+    /// otherwise equality/hash with pairs built via `new` will be wrong.
+    pub const fn new_sorted(a: T, b: T) -> Self {
+        Self { a, b }
+    }
 }
 
 impl<T: Ord> UPair<T> {
